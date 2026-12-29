@@ -1,0 +1,49 @@
+name: Endoimagem Preparo Android and Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/endoimagem-installable-20261229]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          mkdir -p packaging/android/app/src/main/assets
+          cp index.html colonoscopia-manha.jpg colonoscopia-tarde.jpg packaging/android/app/src/main/assets/
+      - working-directory: packaging/android
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Endoimagem-Preparo-APK
+          path: packaging/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory packaging/desktop/site
+          Copy-Item index.html,colonoscopia-manha.jpg,colonoscopia-tarde.jpg packaging/desktop/site
+      - working-directory: packaging/desktop
+        run: npm install --no-audit --no-fund
+      - working-directory: packaging/desktop
+        run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Endoimagem-Preparo-Windows
+          path: packaging/desktop/dist/*.exe
+          if-no-files-found: error

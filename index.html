@@ -128,4 +128,5 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('print-m
 })();
 </script>
 
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'){var dialog=document.getElementById('printDialog');if(dialog&&dialog.classList.contains('show')&&typeof closePrintDialog==='function')closePrintDialog();}});</script>
 </body></html>

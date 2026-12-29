@@ -1,0 +1,28 @@
+{
+  "name": "endoimagem-preparo",
+  "version": "1.0.0",
+  "description": "Endoimagem guidance preview",
+  "author": "Alexia Mendes",
+  "main": "main.cjs",
+  "private": true,
+  "devDependencies": {
+    "electron": "39.0.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.kiyubi.endoimagem",
+    "productName": "Endoimagem Preparo",
+    "files": [
+      "main.cjs",
+      "site/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
