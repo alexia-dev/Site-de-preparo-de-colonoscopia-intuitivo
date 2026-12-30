@@ -2,11 +2,22 @@ name: Endoimagem Preparo Android and Windows
 on:
   workflow_dispatch:
   push:
-    branches: [feature/endoimagem-installable-20261229]
+    branches: [feature/endoimagem-accessible-20261230]
 permissions:
   contents: read
 jobs:
+  web-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ui-smoke.cjs
   android:
+    needs: web-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +39,7 @@ jobs:
           path: packaging/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
   windows:
+    needs: web-test
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
