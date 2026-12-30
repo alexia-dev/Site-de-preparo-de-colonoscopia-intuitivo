@@ -76,11 +76,11 @@ function font(d){document.body.style.fontSize=Math.max(15,Math.min(28,parseFloat
 document.querySelectorAll('.checks input').forEach((c,i)=>{let k='endo-check-'+i;c.checked=localStorage.getItem(k)==='1';c.addEventListener('change',()=>localStorage.setItem(k,c.checked?'1':'0'));});
 function clearChecks(){document.querySelectorAll('.checks input').forEach((c,i)=>{c.checked=false;localStorage.removeItem('endo-check-'+i);});}
 document.getElementById('colonTime').addEventListener('change',function(){if(!this.value)return;const t=this.value; if(t>='08:00'&&t<='13:30'){openprep('morning');}else if(t>='14:00'&&t<='16:40'){openprep('afternoon');}else{alert('Esse horário está fora dos períodos informados pela clínica. Confira o horário na sua marcação.');}});
-const printTimeField=document.getElementById('printTime');if(printTimeField)printTimeField.addEventListener('change',function(){const exam=document.getElementById('printExam').value;const label=document.getElementById('printDetected');if(exam!=='colon'){label.textContent='Endoscopia: confira as orientações da clínica.';return;}if(!this.value){label.textContent='Informe o horário agendado.';return;}const t=this.value;if(t>='08:00'&&t<='13:30'){label.textContent='Folheto original selecionado: COLONOSCOPIA PELA MANHÃ.';}else if(t>='14:00'&&t<='16:40'){label.textContent='Folheto original selecionado: COLONOSCOPIA À TARDE.';}else{label.textContent='Horário fora dos períodos informados pela clínica. Confira sua marcação.';}});
+function refreshPrintSelection(){const field=document.getElementById('printTime');const exam=document.getElementById('printExam').value;const label=document.getElementById('printDetected');if(exam!=='colon'){label.textContent='Endoscopia: confira as orientações da clínica.';return;}if(!field.value){label.textContent='Informe o horário agendado.';return;}const t=field.value;if(t>='08:00'&&t<='13:30'){label.textContent='Folheto original selecionado: COLONOSCOPIA PELA MANHÃ.';}else if(t>='14:00'&&t<='16:40'){label.textContent='Folheto original selecionado: COLONOSCOPIA À TARDE.';}else{label.textContent='Horário fora dos períodos informados pela clínica. Confira sua marcação.';}}
 
-function openPrintDialog(){document.getElementById('printDialog').classList.add('show');document.getElementById('printDialog').setAttribute('aria-hidden','false');}
-function closePrintDialog(){document.getElementById('printDialog').classList.remove('show');document.getElementById('printDialog').setAttribute('aria-hidden','true');}
-function updatePrintOptions(){const isColon=document.getElementById('printExam').value==='colon';document.getElementById('printTimeWrap').style.display='block';document.getElementById('printDetected').textContent=isColon?'Informe o horário. O sistema selecionará automaticamente o folheto da manhã (08h–13h30) ou tarde (14h–16h40).':'Informe o horário agendado da endoscopia. O PDF exibirá somente as orientações desse exame.';}
+let printTrigger=null;function openPrintDialog(){printTrigger=document.activeElement;const dialog=document.getElementById('printDialog');dialog.classList.add('show');dialog.setAttribute('aria-hidden','false');refreshPrintSelection();document.getElementById('printExam').focus();}
+function closePrintDialog(){const dialog=document.getElementById('printDialog');dialog.classList.remove('show');dialog.setAttribute('aria-hidden','true');if(printTrigger&&printTrigger.isConnected)printTrigger.focus();}
+function updatePrintOptions(){document.getElementById('printTimeWrap').style.display='block';refreshPrintSelection();}
 function printSelectedPrep(){
  const exam=document.getElementById('printExam').value;
  const date=document.getElementById('printDate').value;
@@ -106,19 +106,19 @@ function printSelectedPrep(){
  setTimeout(()=>{window.print();document.body.classList.remove('print-mode');},350);
 }
 window.addEventListener('afterprint',()=>document.body.classList.remove('print-mode'));
-</script><div class="print-dialog" id="printDialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="printTitle"><div class="print-card"><button class="close-print" onclick="closePrintDialog()" aria-label="Fechar">×</button><div style="font-size:38px">🖨️</div><h2 id="printTitle">Imprimir preparo</h2><p>Escolha o exame, a data, o horário e a unidade indicada no agendamento. A impressão mostrará somente a unidade selecionada.</p><label class="print-label" for="printExam">Exame</label><select id="printExam" onchange="updatePrintOptions()"><option value="colon">Colonoscopia</option><option value="endo">Endoscopia</option></select><label class="print-label" for="printUnit">Unidade onde será realizado</label><select id="printUnit" required style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"><option value="">Selecione a unidade</option><option value="derby">Derby / Paissandu</option><option value="boa-vista">Boa Vista</option></select><label class="print-label" for="printDate">Data do exame</label><input id="printDate" type="date" style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"><div id="printTimeWrap"><label class="print-label" for="printTime">Horário exato agendado</label><input id="printTime" type="time" style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"></div><p id="printDetected" class="print-hint">Informe o horário. O site identifica automaticamente o folheto da manhã ou da tarde.</p><button class="btn print-action" onclick="printSelectedPrep()">📄 Gerar preparo para imprimir / salvar PDF</button><p class="print-hint">Na impressão do navegador, selecione “Salvar como PDF”.</p></div></div><div class="printSheet" id="printSheet"></div>
+</script><div class="print-dialog" id="printDialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="printTitle"><div class="print-card"><button class="close-print" onclick="closePrintDialog()" aria-label="Fechar">×</button><div style="font-size:38px">🖨️</div><h2 id="printTitle">Imprimir preparo</h2><p>Escolha o exame, a data, o horário e a unidade indicada no agendamento. A impressão mostrará somente a unidade selecionada.</p><label class="print-label" for="printExam">Exame</label><select id="printExam" onchange="updatePrintOptions()"><option value="colon">Colonoscopia</option><option value="endo">Endoscopia</option></select><label class="print-label" for="printUnit">Unidade onde será realizado</label><select id="printUnit" required style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"><option value="">Selecione a unidade</option><option value="derby">Derby / Paissandu</option><option value="boa-vista">Boa Vista</option></select><label class="print-label" for="printDate">Data do exame</label><input id="printDate" type="date" style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"><div id="printTimeWrap"><label class="print-label" for="printTime">Horário exato agendado</label><input id="printTime" type="time" style="width:100%;padding:14px;border:2px solid #e4d9ce;border-radius:13px;font:inherit;color:var(--n)"></div><p id="printDetected" class="print-hint" role="status" aria-live="polite">Informe o horário. O site identifica automaticamente o folheto da manhã ou da tarde.</p><button class="btn print-action" onclick="printSelectedPrep()">📄 Gerar preparo para imprimir / salvar PDF</button><p class="print-hint">Na impressão do navegador, selecione “Salvar como PDF”.</p></div></div><div class="printSheet" id="printSheet"></div>
 <script>
 /* Correção de interação: eventos explícitos para navegadores móveis */
 (function(){
   function showPrep(period){
-    var morning=document.getElementById('morning');
+    currentPrep=period;var morning=document.getElementById('morning');
     var afternoon=document.getElementById('afternoon');
     if(!morning || !afternoon) return;
     morning.classList.toggle('open', period==='morning');
     afternoon.classList.toggle('open', period==='afternoon');
-    document.querySelectorAll('.period').forEach(function(btn){btn.classList.remove('selected');});
+    document.querySelectorAll('.period').forEach(function(btn){btn.classList.remove('selected');btn.setAttribute('aria-pressed','false');});
     var selected=document.querySelector('.period.'+(period==='morning'?'am':'pm'));
-    if(selected) selected.classList.add('selected');
+    if(selected){selected.classList.add('selected');selected.setAttribute('aria-pressed','true');}
     var section=document.getElementById(period);
     if(section) setTimeout(function(){section.scrollIntoView({behavior:'smooth',block:'start'});},80);
   }
@@ -128,5 +128,18 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('print-m
 })();
 </script>
 
-<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'){var dialog=document.getElementById('printDialog');if(dialog&&dialog.classList.contains('show')&&typeof closePrintDialog==='function')closePrintDialog();}});</script>
+<script>
+document.getElementById('printTime').addEventListener('input',refreshPrintSelection);
+document.querySelectorAll('.period').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.classList.contains('selected')));});
+document.addEventListener('keydown',function(e){
+ const dialog=document.getElementById('printDialog');if(!dialog.classList.contains('show'))return;
+ if(e.key==='Escape'){e.preventDefault();closePrintDialog();return;}
+ if(e.key==='Tab'){
+ const focusable=Array.from(dialog.querySelectorAll('button, input, select, a[href]')).filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+</script>
 </body></html>
